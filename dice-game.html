@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>本地摇色子PK 金主</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "微软雅黑", sans-serif;
+        }
+
+        body {
+            background-color: #f0f2f5;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            background-color: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            text-align: center;
+            max-width: 500px;
+            width: 100%;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        /* 监制信息样式 - 显眼设计 */
+        .producer {
+            color: #e67e22;
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 30px;
+            text-decoration: underline;
+        }
+
+        .dice-area {
+            display: flex;
+            justify-content: space-around;
+            margin: 40px 0;
+        }
+
+        .player-box, .robot-box {
+            text-align: center;
+        }
+
+        .dice {
+            width: 100px;
+            height: 100px;
+            border: 2px solid #333;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            font-weight: bold;
+            margin: 15px auto;
+            background-color: #fff;
+            color: #333;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            font-size: 18px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            margin: 10px;
+            transition: all 0.3s;
+        }
+
+        #rollBtn {
+            background-color: #2196F3;
+            color: white;
+        }
+
+        #resetBtn {
+            background-color: #f44336;
+            color: white;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+            transform: scale(1.05);
+        }
+
+        .btn:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+            transform: none;
+            opacity: 1;
+        }
+
+        .result {
+            font-size: 24px;
+            font-weight: bold;
+            margin: 20px 0;
+            min-height: 30px;
+        }
+
+        .win {
+            color: #4CAF50;
+        }
+
+        .lose {
+            color: #f44336;
+        }
+
+        .draw {
+            color: #ff9800;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>摇色子 PK 金主</h1>
+        <!-- 显眼的监制标注 -->
+        <p class="producer">网页由@徐大爷监制</p>
+        
+        <div class="dice-area">
+            <div class="player-box">
+                <h2>玩家</h2>
+                <div class="dice" id="playerDice">?</div>
+                <p id="playerNum">-</p>
+            </div>
+            <div class="robot-box">
+                <!-- 机器人名称改为金主 -->
+                <h2>金主</h2>
+                <div class="dice" id="robotDice">?</div>
+                <p id="robotNum">-</p>
+            </div>
+        </div>
+
+        <div class="result" id="resultText">准备开始对战！</div>
+
+        <button class="btn" id="rollBtn">摇色子</button>
+        <button class="btn" id="resetBtn">重置</button>
+    </div>
+
+    <script>
+        // 获取DOM元素
+        const rollBtn = document.getElementById('rollBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const playerDice = document.getElementById('playerDice');
+        const robotDice = document.getElementById('robotDice');
+        const playerNum = document.getElementById('playerNum');
+        const robotNum = document.getElementById('robotNum');
+        const resultText = document.getElementById('resultText');
+
+        // 生成1-6的随机数（模拟摇色子）
+        function rollDice() {
+            return Math.floor(Math.random() * 6) + 1;
+        }
+
+        // 摇色子动画效果
+        function diceAnimation(diceElement, finalNum) {
+            let count = 0;
+            const interval = setInterval(() => {
+                // 快速切换数字模拟摇色子动画
+                diceElement.textContent = Math.floor(Math.random() * 6) + 1;
+                count++;
+                // 动画结束后显示最终数字
+                if (count >= 10) {
+                    clearInterval(interval);
+                    diceElement.textContent = finalNum;
+                }
+            }, 50);
+        }
+
+        // 玩家摇色子逻辑
+        rollBtn.addEventListener('click', async () => {
+            // 禁用摇色子按钮，防止重复点击
+            rollBtn.disabled = true;
+            // 重置结果文本样式
+            resultText.className = 'result';
+            resultText.textContent = '玩家摇色子中...';
+
+            // 玩家摇色子
+            const playerScore = rollDice();
+            diceAnimation(playerDice, playerScore);
+            // 等待动画结束
+            await new Promise(resolve => setTimeout(resolve, 500));
+            playerNum.textContent = `点数：${playerScore}`;
+
+            // 延迟1秒后金主摇色子，增加交互感
+            resultText.textContent = '金主摇色子中...';
+            await new Promise(resolve => setTimeout(resolve, 1000));
+
+            // 金主摇色子
+            const robotScore = rollDice();
+            diceAnimation(robotDice, robotScore);
+            await new Promise(resolve => setTimeout(resolve, 500));
+            robotNum.textContent = `点数：${robotScore}`;
+
+            // 判断输赢
+            if (playerScore > robotScore) {
+                resultText.textContent = `恭喜！你赢了（${playerScore} > ${robotScore}）`;
+                resultText.classList.add('win');
+            } else if (playerScore < robotScore) {
+                resultText.textContent = `很遗憾！你输了（${playerScore} < ${robotScore}）`;
+                resultText.classList.add('lose');
+            } else {
+                resultText.textContent = `平局！(${playerScore} = ${robotScore})`;
+                resultText.classList.add('draw');
+            }
+        });
+
+        // 重置游戏
+        resetBtn.addEventListener('click', () => {
+            playerDice.textContent = '?';
+            robotDice.textContent = '?';
+            playerNum.textContent = '-';
+            robotNum.textContent = '-';
+            resultText.textContent = '准备开始对战！';
+            resultText.className = 'result';
+            rollBtn.disabled = false;
+        });
+    </script>
+</body>
+</html>
